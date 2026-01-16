@@ -1,0 +1,23 @@
+﻿# 🟢 Use the official ASP.NET Core runtime as the base image
+FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS base
+WORKDIR /app
+EXPOSE 80
+
+# 🟢 Use the SDK image to build the application
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+WORKDIR /src
+
+# 🟢 Copy the project files and restore dependencies
+COPY ["Shoply/Shoply.csproj", "Shoply/"]
+RUN dotnet restore "Shoply/Shoply.csproj"
+
+# 🟢 Copy the rest of the code and build
+COPY . .
+WORKDIR "/src/Shoply"
+RUN dotnet publish "Shoply.csproj" -c Release -o /app/publish
+
+# 🟢 Final image
+FROM base AS final
+WORKDIR /app
+COPY --from=build /app/publish .
+ENTRYPOINT ["dotnet", "Shoply.dll"]
